@@ -104,7 +104,28 @@ function renderCharacters(){
  });
 }
 const fallbackIcon='data:image/svg+xml;charset=UTF-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="5" y="5" width="54" height="54" rx="10" fill="#242a35" stroke="#d7b56d" stroke-width="2"/><path d="M18 24h28v22H18z M15 20h34v7H15z" fill="#d7b56d"/><path d="M28 31h8v15h-8z" fill="#493d25"/></svg>');
-function itemImageUrl(item){return 'https://bindingofisaacrebirth.wiki.gg/wiki/Special:FilePath/'+encodeURIComponent(item.replace(/[’]/g,"'"))+'.png'}
+const wikiApi='https://bindingofisaacrebirth.wiki.gg/api.php';
+const imageCache=new Map();
+async function itemImageUrl(item){
+ if(imageCache.has(item)) return imageCache.get(item);
+ const clean=item.replace(/[’]/g,"'").replace(/\s*\([^)]*\)\s*/g,'').trim();
+ const params=new URLSearchParams({action:'query',list:'search',srnamespace:'6',srsearch:clean, srlimit:'5',format:'json',origin:'*'});
+ try{
+  const search=await fetch(wikiApi+'?'+params.toString());
+  const data=await search.json();
+  const hits=(data.query&&data.query.search)||[];
+  const hit=hits.find(x=>x.title.toLowerCase().includes(clean.toLowerCase()))||hits[0];
+  if(hit){
+   const infoParams=new URLSearchParams({action:'query',titles:hit.title,prop:'imageinfo',iiprop:'url',iiurlwidth:'96',format:'json',origin:'*'});
+   const info=await fetch(wikiApi+'?'+infoParams.toString());
+   const json=await info.json();
+   const page=Object.values(json.query.pages||{})[0];
+   const url=page&&page.imageinfo&&page.imageinfo[0]&&(page.imageinfo[0].thumburl||page.imageinfo[0].url);
+   if(url){imageCache.set(item,url);return url;}
+  }
+ }catch(e){console.warn('아이템 이미지 검색 실패:',item,e);}
+ imageCache.set(item,'');return '';
+}
 function render(){
  renderCharacters();document.getElementById('selected').textContent=selected;
  const list=data()[selected]||[],done=list.filter(([b])=>checks[makeKey(selected,b)]).length;
@@ -116,7 +137,7 @@ function render(){
   const row=document.createElement('div');row.className='reward';
   const check=document.createElement('input');check.type='checkbox';check.checked=!!checks[makeKey(selected,boss)];check.setAttribute('aria-label',boss+' 클리어 완료');
   check.addEventListener('change',()=>{checks[makeKey(selected,boss)]=check.checked;localStorage.setItem('isaacUnlockChecks',JSON.stringify(checks));render()});
-  const icon=document.createElement('img');icon.className='itemicon';icon.src=itemImageUrl(item);icon.alt=item;icon.title=item;icon.loading='lazy';icon.onerror=()=>{icon.onerror=null;icon.src=fallbackIcon;icon.classList.add('fallback');icon.alt='아이템 이미지 없음: '+item};
+  const icon=document.createElement('img');icon.className='itemicon';icon.alt=item;icon.title=item;icon.loading='lazy';icon.src=fallbackIcon;icon.classList.add('fallback');itemImageUrl(item).then(url=>{if(url){icon.src=url;icon.classList.remove('fallback')}else{icon.alt='이미지 없음: '+item;icon.title=item+' (위키에서 이미지를 찾지 못함)'}});
   const info=document.createElement('div');const b=document.createElement('div');b.className='boss';b.textContent=boss;info.append(b);
   const status=document.createElement('span');status.className='status';status.textContent=check.checked?'완료':'미완료';
   row.append(check,icon,info,status);box.appendChild(row);
