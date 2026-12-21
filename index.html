@@ -25,7 +25,7 @@ h2.selected{font-size:23px;margin:0}
 .reward{display:grid;grid-template-columns:24px 58px minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
 .reward:last-child{border:0}.reward input{width:18px;height:18px;accent-color:var(--accent);cursor:pointer}
 .itemicon{height:54px;width:54px;border-radius:10px;background:#11151c;border:1px solid #414958;object-fit:contain;padding:3px;image-rendering:pixelated}.itemicon.no-image{visibility:hidden}
-.boss{font-weight:750;margin-bottom:4px}.itemname{display:none}
+.boss{font-weight:750;margin-bottom:4px}.itemname{display:block;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
 .status{font-size:11px;border:1px solid var(--line);padding:4px 8px;border-radius:20px;color:var(--muted);white-space:nowrap}
 .empty{color:var(--muted);padding:18px 0}.foot{font-size:12px;color:var(--muted);line-height:1.6;margin-top:18px}
 .reset{font-size:12px;padding:8px 11px}
@@ -111,9 +111,103 @@ function fileCandidates(item){
  for(const name of [...new Set(variants)]) for(const ext of ['png','gif','jpg']) out.push(wikiFileBase+encodeURIComponent(name.replace(/\s+/g,'_')+'.'+ext));
  return [...new Set(out)];
 }
+const itemDescriptions={
+'D Infinity':'사용할 때마다 여러 종류의 주사위 효과 중 하나를 무작위로 발동해.',
+'The D6':'현재 방의 아이템을 다른 아이템으로 다시 굴려.',
+'D20':'현재 방에 있는 픽업들을 다른 픽업으로 바꿔.',
+'Options?':'보스 처치 후 보상 아이템을 두 개 보여주고 하나를 선택할 수 있어.',
+'Purity':'방에 들어갈 때 색상에 따라 능력치 보너스를 줘. 피격되면 보너스가 초기화돼.',
+'Eucharist':'천사방이 등장할 확률을 높여.',
+'The Relic':'일정 간격으로 소울 하트를 생성해.',
+"Guppy's Eye":'상자나 자루 안에 들어 있는 픽업을 미리 확인할 수 있어.',
+'Curved Horn':'공격력이 증가해.',
+'Eye of Belial':'눈물에 관통 효과와 추가 피해 효과를 부여해.',
+'Fate':'비행 능력과 소울 하트를 제공해.',
+'Eternal D6':'아이템을 다시 굴리지만, 일정 확률로 아이템이 사라질 수 있어.',
+"Eve's Mascara":'공격력이 크게 증가하고 눈물 발사 속도가 감소해.',
+'Athame':'피격 시 주변 적에게 피해를 주는 악마의 고리를 생성해.',
+'Lusty Blood':'방에서 적을 처치할수록 공격력이 증가해.',
+"Daemon's Tail":'하트 드롭이 열쇠와 폭탄 등으로 바뀔 확률이 높아져.',
+'Demon Baby':'주변 적을 자동으로 공격하는 패밀리어야.',
+'Maw of the Void':'공격을 일정 시간 충전하면 검은 고리를 발사해.',
+'Wrapped Baby':'적의 투사체를 막아주는 패밀리어야.',
+'Compound Fracture':'눈물이 적중하면 여러 방향으로 파편이 튀어나와.',
+"Lazarus' Rags":'사망 시 부활 효과를 제공해.',
+'Store Credit':'상점에서 아이템 하나를 무료로 구매할 수 있는 쿠폰이야.',
+"Pandora's Box":'사용한 층과 위치에 따라 다른 픽업이나 보상을 생성해.',
+'Book of Secrets':'맵, 비밀방, 특수방 위치를 잠시 보여줘.',
+"Eden's Blessing":'다음 플레이에서 시작 아이템 하나를 추가해.',
+"Eden's Soul":'사용하면 현재 방에 무작위 아이템을 여러 개 생성해.',
+'-0- Baby':'적의 탄환을 막아주는 패밀리어야.',
+'Isaac’s Heart':'캐릭터 대신 하트 패밀리어가 피해를 받는 특수 효과를 가져.',
+'The Body':'최대 체력을 증가시켜.',
+'The Mind':'맵을 완전히 밝혀줘.',
+'The Soul':'적과 탄환을 밀어내는 오라를 제공해.',
+'D100':'사용하면 여러 주사위 효과를 한꺼번에 발동해.',
+'Sworn Protector':'적의 탄환을 막아주는 천사 패밀리어야.',
+'Zodiac':'매 층마다 무작위 별자리 아이템 효과를 얻어.',
+"Dad’s Lost Coin":'사거리와 행운을 증가시켜.',
+'White Baby':'해금 목록에 등록된 특수 보상 항목이야.',
+'Holy Card':'한 번의 피격을 막아주는 보호 효과를 줘.',
+'Lost Soul':'뒤따라오는 영혼을 지켜서 다음 층까지 데려가면 보상을 얻어.',
+'Hungry Soul':'적을 공격하는 영혼 패밀리어야.',
+'Godhead':'눈물에 유도 효과와 주변 피해 오라를 부여해.',
+'Incubus':'캐릭터의 눈물 공격을 따라 하는 패밀리어야.',
+'Box of Friends':'현재 방의 패밀리어 수를 일시적으로 복제해.',
+'Rune Bag':'일정 간격으로 룬이나 특수 소모품을 생성해.',
+'Cambion Conception':'피격을 누적하면 악마 패밀리어를 얻어.',
+"Serpent’s Kiss":'접촉 피해와 독 효과를 부여하고 적 처치 시 하트를 얻을 수 있어.',
+'Succubus':'주변 적에게 피해를 주고 캐릭터의 공격력을 강화하는 오라를 만들어.',
+'Immaculate Conception':'하트류 픽업을 사용하면 천사 패밀리어를 얻을 수 있어.',
+'Euthanasia':'일정 확률로 적을 즉시 처치하고 바늘 탄환을 퍼뜨려.',
+'Duality':'보스방에서 악마방과 천사방이 함께 나타날 수 있게 해.',
+'Blood Puppy':'적을 공격하는 강아지 패밀리어야.',
+'C Section':'아기 형태의 유도 눈물을 발사해.',
+"Keeper's Sack":'코인을 획득할 때마다 능력치 보너스를 얻어.',
+'Wooden Nickel':'사용하면 동전을 생성할 확률이 있어.',
+'Deep Pockets':'소지할 수 있는 코인의 최대량이 증가해.',
+'Crooked Penny':'현재 방의 아이템과 픽업을 복제하거나 사라지게 할 수 있어.',
+'Smelter':'들고 있는 장신구를 흡수해 효과를 영구적으로 얻어.',
+'Void':'아이템을 흡수해 능력치를 얻거나 사용 효과를 저장해.',
+'Worm Friend':'적을 붙잡아 움직임을 방해하는 패밀리어야.',
+'Marrow':'뼈 하트를 제공해.',
+'Divorce Papers':'뼈 하트와 눈물 관련 보너스를 제공해.',
+'Brittle Bones':'뼈 하트를 제공하고 뼈 하트가 깨질 때 눈물 효과를 발동해.',
+'Urn of Souls':'영혼을 모아 불꽃을 발사하는 액티브 아이템이야.',
+'Alabaster Box':'충전량에 따라 소울 하트와 천사방 보상을 생성해.',
+'Book of Virtues':'액티브 아이템 사용 시 효과에 맞는 위습을 생성해.',
+'Blessed Penny':'코인을 획득할 때 소울 하트가 나올 수 있어.',
+'Star of Bethlehem':'천사 별이 보스방으로 이동하며 캐릭터를 강화해.',
+'Revelation':'비행 능력과 충전식 빛의 광선을 제공해.',
+'The Stairway':'상점에 천사방 아이템을 판매하는 계단을 생성해.',
+'Birthright':'캐릭터마다 고유한 추가 효과를 부여해.',
+'Damocles':'아이템을 추가로 생성하지만 위험을 동반해.',
+'Rock Bottom':'능력치가 감소해도 이미 기록한 최고 능력치를 유지해.',
+'Genesis':'현재 아이템을 정리하고 새로운 아이템 선택 기회를 제공해.',
+'Magic Skin':'사용하면 현재 방에 아이템을 생성하지만 대가가 있어.',
+'Glitched Crown':'아이템이 빠르게 순환하며 타이밍에 맞춰 선택할 수 있어.',
+'Spindown Dice':'아이템을 더 낮은 아이템 번호의 다른 아이템으로 바꿔.',
+'Soul of Isaac':'현재 방의 아이템을 다시 굴리는 효과를 줘.',
+'Soul of Cain':'현재 방의 문을 열고 비밀방을 밝혀주는 효과를 줘.',
+'Crane Game':'아이템이나 픽업을 얻을 수 있는 크레인 게임을 생성해.',
+'Salvation':'적의 공격을 막고 빛의 기둥으로 피해를 주는 효과가 있어.',
+'Flip':'현재 방의 아이템을 다른 아이템으로 바꾸는 효과가 있어.',
+'Wooden Chest':'나무 상자를 생성해.',
+'Wild Card':'마지막으로 사용한 카드나 룬 효과를 다시 발동해.',
+'Soul of Eden':'무작위 아이템을 생성하는 효과를 줘.',
+'Sacred Orb':'낮은 품질의 아이템이 등장할 확률을 줄여.',
+"Kid's Drawing":'해금 목록에 등록된 특수 보상 장신구야.',
+'Twisted Pair':'캐릭터 양옆에서 함께 공격하는 악마 아기 둘을 소환해.',
+'Soul of Lilith':'현재 방의 패밀리어를 복제하는 효과를 줘.',
+'Golden Penny':'코인을 대량으로 생성할 수 있는 특수 코인이야.',
+'Soul of the Keeper':'코인과 관련된 보상을 생성하는 효과를 줘.',
+'Echo Chamber':'사용한 카드, 알약, 룬 효과를 저장해 이후 다시 발동해.',
+'Abyss':'현재 방의 아이템을 파리 패밀리어로 바꿔.'
+};
 function setItemImage(img,item){
  const urls=fileCandidates(item);let index=0;
- img.alt=item;img.title=item;img.loading='lazy';
+ const desc=itemDescriptions[item]||'아이작의 해금 보상 아이템이야. 자세한 효과는 게임 내 아이템 설명을 확인해.';
+ img.alt=item;img.title=item+'\n'+desc;img.setAttribute('aria-label',item+'. '+desc);img.loading='lazy';
  img.onerror=()=>{index++;if(index<urls.length){img.src=urls[index];}else{img.removeAttribute('src');img.classList.add('no-image');img.alt='이미지 없음';img.title=item+' 이미지 파일을 찾지 못했어.';}};
  img.src=urls[0];
 }
@@ -129,7 +223,7 @@ function render(){
   const check=document.createElement('input');check.type='checkbox';check.checked=!!checks[makeKey(selected,boss)];check.setAttribute('aria-label',boss+' 클리어 완료');
   check.addEventListener('change',()=>{checks[makeKey(selected,boss)]=check.checked;localStorage.setItem('isaacUnlockChecks',JSON.stringify(checks));render()});
   const icon=document.createElement('img');icon.className='itemicon';setItemImage(icon,item);
-  const info=document.createElement('div');const b=document.createElement('div');b.className='boss';b.textContent=boss;info.append(b);
+  const info=document.createElement('div');const b=document.createElement('div');b.className='boss';b.textContent=boss+' - '+item;info.append(b);
   const status=document.createElement('span');status.className='status';status.textContent=check.checked?'완료':'미완료';
   row.append(check,icon,info,status);box.appendChild(row);
  });
