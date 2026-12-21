@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>아이작 해금 도감</title>
+<style>
+:root{color-scheme:dark;--bg:#111318;--panel:#1b1f28;--panel2:#242a35;--text:#f1f3f7;--muted:#a7afbd;--line:#343c4a;--accent:#d7b56d;--accent2:#493d25}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1050px;margin:0 auto;padding:28px 18px 60px}
+header{margin-bottom:22px}h1{font-size:clamp(25px,4vw,36px);margin:0 0 7px}header p,.muted{color:var(--muted)}
+.tabs{display:flex;gap:9px;margin:18px 0}.tab,.char,.reset,.filter{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;padding:10px 14px;cursor:pointer;font:inherit}
+.tab.active,.char.active{border-color:var(--accent);background:var(--accent2);color:#ffe9b5}
+.layout{display:grid;grid-template-columns:minmax(240px,310px) 1fr;gap:18px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px}
+.panel h2{font-size:16px;margin:0 0 13px}
+.search{width:100%;padding:11px 12px;border-radius:9px;border:1px solid var(--line);background:#11151c;color:var(--text);font:inherit;margin-bottom:12px}
+.characters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.char{text-align:left;font-size:13px;padding:10px 9px;min-height:42px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h2.selected{font-size:23px;margin:0}
+.progressbox{margin:15px 0;background:var(--panel2);padding:13px;border-radius:11px}
+.progressmeta{display:flex;justify-content:space-between;font-size:13px;margin-bottom:9px}
+.track{height:8px;background:#10141a;border-radius:10px;overflow:hidden}.bar{height:100%;width:0;background:var(--accent);transition:width .2s}
+.reward{display:grid;grid-template-columns:24px 58px minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.reward:last-child{border:0}.reward input{width:18px;height:18px;accent-color:var(--accent);cursor:pointer}
+.itemicon{height:54px;width:54px;border-radius:10px;background:#11151c;border:1px solid #414958;display:flex;align-items:center;justify-content:center;color:#f1d99e;font-size:15px;font-weight:800;letter-spacing:.5px;text-align:center}
+.boss{font-weight:750;margin-bottom:4px}.itemname{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.status{font-size:11px;border:1px solid var(--line);padding:4px 8px;border-radius:20px;color:var(--muted);white-space:nowrap}
+.empty{color:var(--muted);padding:18px 0}.foot{font-size:12px;color:var(--muted);line-height:1.6;margin-top:18px}
+.reset{font-size:12px;padding:8px 11px}
+@media(max-width:720px){main{padding:20px 13px 40px}.layout{grid-template-columns:1fr}.characters{grid-template-columns:repeat(3,minmax(0,1fr))}.char{font-size:12px;padding:9px 7px}.reward{grid-template-columns:22px 48px minmax(0,1fr) auto;gap:9px}.itemicon{width:46px;height:46px;font-size:13px}.status{font-size:10px;padding:4px 6px}}
+@media(max-width:390px){.characters{grid-template-columns:repeat(2,minmax(0,1fr))}.status{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>아이작 해금 도감</h1>
+<p>캐릭터를 고르고, 처치할 보스와 해금 보상을 확인해. 클리어 체크는 이 브라우저에 저장돼.</p>
+<div class="tabs"><button class="tab active" data-mode="normal">일반 캐릭터</button><button class="tab" data-mode="tainted">알트 캐릭터</button></div>
+</header>
+<div class="layout">
+<aside class="panel">
+<h2>캐릭터 목록</h2>
+<input id="search" class="search" type="search" placeholder="캐릭터 검색..." aria-label="캐릭터 검색">
+<div id="characters" class="characters"></div>
+</aside>
+<section class="panel">
+<div class="topline"><div><h2 id="selected" class="selected">아이작</h2><div class="muted" style="font-size:13px;margin-top:4px">클리어해야 할 보스와 해금 보상</div></div><button id="reset" class="reset">선택 캐릭터 체크 초기화</button></div>
+<div class="progressbox"><div class="progressmeta"><strong>클리어 진행도</strong><strong id="progress">0 / 0</strong></div><div class="track"><div id="bar" class="bar"></div></div></div>
+<div id="rewards" aria-live="polite"></div>
+</section>
+</div>
+<p class="foot">※ 아이콘은 실제 게임 스프라이트가 아닌 아이템 이름을 구분하기 위한 약칭 아이콘이야. 보상 목록은 대화에서 제공된 정리 내용을 바탕으로 옮긴 초안이며, 일부 항목이나 해금 조건은 게임 내 도전 과제와 대조해 확인해야 해.</p>
+</main>
+<script>
+const normal={
+'아이작':[['델리리움','D Infinity'],['아이작','The D6'],['???','D20'],['비스트','Options?']],
+'막달린':[['허쉬','Purity'],['델리리움','Eucharist'],['아이작','The Relic']],
+'카인':[['마더',"Guppy's Eye"]],
+'유다':[['어린 양','Curved Horn'],['그리디어','Eye of Belial']],
+'???':[['???','Fate'],['마더','Eternal D6']],
+'이브':[['보스 러시',"Eve's Mascara"],['허쉬','Athame']],
+'삼손':[['그리드','Lusty Blood']],
+'아자젤':[['사탄',"Daemon's Tail"],['어린 양','Demon Baby'],['그리드','Lilith 해금'],['허쉬','Maw of the Void']],
+'나사로':[['심장','Wrapped Baby'],['델리리움','Compound Fracture'],['아이작',"Lazarus' Rags"],['???','Store Credit'],['어린 양',"Pandora's Box"]],
+'에덴':[['사탄','Book of Secrets'],['허쉬',"Eden's Blessing"],['델리리움',"Eden's Soul"]],
+'로스트':[['전부','Godhead 포함 전체 해금']],
+'릴리스':[['전부','C Section 포함 전체 해금']],
+'키퍼':[['허쉬','시작 코인 +1'],['마더',"Keeper's Sack"],['아이작','Wooden Nickel'],['???','Deep Pockets'],['델리리움','Crooked Penny']],
+'아폴리온':[['심장','Smelter'],['델리리움','Void'],['비스트','Worm Friend']],
+'포가튼':[['심장','Marrow'],['보스 러시','Divorce Papers'],['어린 양','Brittle Bones']],
+'베다니':[['사탄','Urn of Souls'],['어린 양','Alabaster Box'],['아이작','Book of Virtues'],['???','Blessed Penny'],['델리리움','Star of Bethlehem'],['마더','Revelation']],
+'야곱에사우':[['아이작','The Stairway'],['???','Birthright'],['어린 양','Damocles'],['보스 러시','Rock Bottom'],['그리디어','Genesis'],['마더','Magic Skin']]
+};
+const tainted={
+'알트 아이작':[['비스트','Glitched Crown'],['그리디어','별자리 보상'],['델리리움','Spindown Dice'],['보스 러시 + 허쉬','Soul of Isaac']],
+'알트 막달린':[['그리디어','타로 카드 보상']],
+'알트 카인':[['보스 러시 + 허쉬','Soul of Cain']],
+'알트 유다':[],'알트 ???':[],'알트 이브':[],
+'알트 삼손':[['메가 사탄','Crane Game']],
+'알트 아자젤':[],
+'알트 나사로':[['비스트','Salvation'],['그리디어','타로 카드 보상'],['델리리움','Flip'],['메가 사탄','Wooden Chest']],
+'알트 에덴':[['메가 사탄','Wild Card'],['보스 러시 + 허쉬','Soul of Eden']],
+'알트 로스트':[['비스트','Sacred Orb'],['그리디어','카드 보상'],['아이작 + ??? + 사탄 + 어린 양',"Kid's Drawing"]],
+'알트 릴리스':[['비스트','Twisted Pair'],['보스 러시 + 허쉬','Soul of Lilith']],
+'알트 키퍼':[['메가 사탄','Golden Penny'],['보스 러시 + 허쉬','Soul of the Keeper']],
+'알트 아폴리온':[['비스트','Echo Chamber'],['델리리움','Abyss']],
+'알트 포가튼':[],
+'알트 베다니':[['델리리움','해금 보상'],['메가 사탄','해금 보상']],
+'알트 야곱':[['그리디어','카드 보상'],['메가 사탄','Golden Trinkets']]
+};
+let mode='normal',selected='아이작';
+const checks=JSON.parse(localStorage.getItem('isaacUnlockChecks')||'{}');
+const data=()=>mode==='normal'?normal:tainted;
+const names=()=>Object.keys(data());
+const makeKey=(c,b)=>mode+'|'+c+'|'+b;
+function renderCharacters(){
+ const box=document.getElementById('characters'),q=document.getElementById('search').value.trim().toLowerCase();box.innerHTML='';
+ names().filter(c=>c.toLowerCase().includes(q)).forEach(c=>{
+  const b=document.createElement('button');b.className='char'+(selected===c?' active':'');b.textContent=c;b.type='button';
+  b.addEventListener('click',()=>{selected=c;render()});box.appendChild(b);
+ });
+}
+function initials(s){return s.split(/[^A-Za-z0-9가-힣]+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase().slice(0,3)||'?' }
+function render(){
+ renderCharacters();document.getElementById('selected').textContent=selected;
+ const list=data()[selected]||[],done=list.filter(([b])=>checks[makeKey(selected,b)]).length;
+ document.getElementById('progress').textContent=done+' / '+list.length;
+ document.getElementById('bar').style.width=(list.length?done/list.length*100:0)+'%';
+ const box=document.getElementById('rewards');box.innerHTML='';
+ if(!list.length){box.innerHTML='<div class="empty">현재 정리된 해금 목록이 없어.</div>';return}
+ list.forEach(([boss,item])=>{
+  const row=document.createElement('div');row.className='reward';
+  const check=document.createElement('input');check.type='checkbox';check.checked=!!checks[makeKey(selected,boss)];check.setAttribute('aria-label',boss+' 클리어 완료');
+  check.addEventListener('change',()=>{checks[makeKey(selected,boss)]=check.checked;localStorage.setItem('isaacUnlockChecks',JSON.stringify(checks));render()});
+  const icon=document.createElement('div');icon.className='itemicon';icon.textContent=initials(item);icon.title=item;
+  const info=document.createElement('div');const b=document.createElement('div');b.className='boss';b.textContent=boss;const n=document.createElement('div');n.className='itemname';n.textContent='해금: '+item;info.append(b,n);
+  const status=document.createElement('span');status.className='status';status.textContent=check.checked?'완료':'미완료';
+  row.append(check,icon,info,status);box.appendChild(row);
+ });
+}
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
+ mode=btn.dataset.mode;selected=names()[0];document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===btn));render();
+}));
+document.getElementById('search').addEventListener('input',renderCharacters);
+document.getElementById('reset').addEventListener('click',()=>{
+ (data()[selected]||[]).forEach(([boss])=>delete checks[makeKey(selected,boss)]);
+ localStorage.setItem('isaacUnlockChecks',JSON.stringify(checks));render();
+});
+render();
+</script>
+</body>
+</html>
