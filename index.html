@@ -24,7 +24,7 @@ h2.selected{font-size:23px;margin:0}
 .track{height:8px;background:#10141a;border-radius:10px;overflow:hidden}.bar{height:100%;width:0;background:var(--accent);transition:width .2s}
 .reward{display:grid;grid-template-columns:24px 58px minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
 .reward:last-child{border:0}.reward input{width:18px;height:18px;accent-color:var(--accent);cursor:pointer}
-.itemicon{height:54px;width:54px;border-radius:10px;background:#11151c;border:1px solid #414958;object-fit:contain;padding:3px;image-rendering:pixelated}.itemicon.no-image{visibility:hidden}
+.itemicon{height:54px;width:54px;border-radius:10px;background:#11151c;border:1px solid #414958;object-fit:contain;padding:3px;image-rendering:pixelated;display:block}.itemicon.no-image{opacity:.18}.itemtip{position:fixed;z-index:9999;display:none;max-width:280px;padding:10px 12px;border:1px solid var(--accent);border-radius:9px;background:#202530;color:var(--text);box-shadow:0 8px 24px #0009;pointer-events:none;font-size:13px;line-height:1.5}.itemtip strong{display:block;color:#ffe3a0;font-size:14px;margin-bottom:4px}
 .boss{font-weight:750;margin-bottom:4px}.itemname{display:block;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
 .status{font-size:11px;border:1px solid var(--line);padding:4px 8px;border-radius:20px;color:var(--muted);white-space:nowrap}
 .empty{color:var(--muted);padding:18px 0}.foot{font-size:12px;color:var(--muted);line-height:1.6;margin-top:18px}
@@ -49,7 +49,7 @@ h2.selected{font-size:23px;margin:0}
 <section class="panel">
 <div class="topline"><div><h2 id="selected" class="selected">아이작</h2><div class="muted" style="font-size:13px;margin-top:4px">클리어해야 할 보스와 해금 보상</div></div><button id="reset" class="reset">선택 캐릭터 체크 초기화</button></div>
 <div class="progressbox"><div class="progressmeta"><strong>클리어 진행도</strong><strong id="progress">0 / 0</strong></div><div class="track"><div id="bar" class="bar"></div></div></div>
-<div id="rewards" aria-live="polite"></div>
+<div id="rewards" aria-live="polite"></div><div id="itemtip" class="itemtip" role="tooltip"></div>
 </section>
 </div>
 <p class="foot">※ 보상 아이템 이미지는 Binding of Isaac 위키의 파일 주소에서 직접 불러와. 인터넷 연결이 필요하고, 특수 보상은 이미지가 없을 수 있어. 로스트의 Godhead는 보스 하나의 보상이 아니라 하드 모드 전체 클리어 보상이야. 보상 목록은 대화에서 제공된 정리 내용을 바탕으로 옮긴 초안이며, 일부 항목이나 해금 조건은 게임 내 도전 과제와 대조해 확인해야 해.</p>
@@ -103,13 +103,30 @@ function renderCharacters(){
   b.addEventListener('click',()=>{selected=c;render()});box.appendChild(b);
  });
 }
-const wikiFileBase='https://bindingofisaacrebirth.wiki.gg/wiki/Special:FilePath/';
-function fileCandidates(item){
- const clean=item.replace(/[’']/g,'').replace(/\s*\([^)]*\)\s*/g,'').trim();
- const variants=[clean,clean.replace(/^The\s+/i,''),clean.replace(/\s+/g,'_'),clean.replace(/^The\s+/i,'').replace(/\s+/g,'_')];
- const out=[];
- for(const name of [...new Set(variants)]) for(const ext of ['png','gif','jpg']) out.push(wikiFileBase+encodeURIComponent(name.replace(/\s+/g,'_')+'.'+ext));
- return [...new Set(out)];
+// 위키의 파일명을 추측하지 않고 MediaWiki 검색 API에서 실제 아이템 아이콘을 찾는다.
+const wikiApi='https://bindingofisaacrebirth.wiki.gg/api.php';
+const imageCache=new Map();
+function slugItem(item){return item.replace(/[’']/g,'').replace(/[^a-zA-Z0-9]+/g,' ').trim();}
+async function findItemImage(item){
+ if(imageCache.has(item)) return imageCache.get(item);
+ const promise=(async()=>{
+  const queries=[`Collectible ${slugItem(item)} icon`, `Collectible ${slugItem(item)}`];
+  for(const query of queries){
+   try{
+    const searchUrl=wikiApi+'?action=query&list=search&srnamespace=6&srlimit=8&srsearch='+encodeURIComponent(query)+'&format=json&origin=*';
+    const sr=await fetch(searchUrl).then(r=>{if(!r.ok)throw Error('search');return r.json()});
+    const hits=(sr.query?.search||[]).filter(x=>/Collectible .*icon\.(png|webp)$/i.test(x.title));
+    for(const hit of hits){
+     const infoUrl=wikiApi+'?action=query&prop=imageinfo&iiprop=url&iiurlwidth=96&titles='+encodeURIComponent(hit.title)+'&format=json&origin=*';
+     const data=await fetch(infoUrl).then(r=>{if(!r.ok)throw Error('imageinfo');return r.json()});
+     const pages=Object.values(data.query?.pages||{});const image=pages[0]?.imageinfo?.[0]?.thumburl||pages[0]?.imageinfo?.[0]?.url;
+     if(image) return image;
+    }
+   }catch(e){/* 다음 검색어 시도 */}
+  }
+  return '';
+ })();
+ imageCache.set(item,promise);return promise;
 }
 const itemDescriptions={
 'D Infinity':'사용할 때마다 여러 종류의 주사위 효과 중 하나를 무작위로 발동해.',
@@ -205,11 +222,15 @@ const itemDescriptions={
 'Abyss':'현재 방의 아이템을 파리 패밀리어로 바꿔.'
 };
 function setItemImage(img,item){
- const urls=fileCandidates(item);let index=0;
  const desc=itemDescriptions[item]||'아이작의 해금 보상 아이템이야. 자세한 효과는 게임 내 아이템 설명을 확인해.';
- img.alt=item;img.title=item+'\n'+desc;img.setAttribute('aria-label',item+'. '+desc);img.loading='lazy';
- img.onerror=()=>{index++;if(index<urls.length){img.src=urls[index];}else{img.removeAttribute('src');img.classList.add('no-image');img.alt='이미지 없음';img.title=item+' 이미지 파일을 찾지 못했어.';}};
- img.src=urls[0];
+ img.alt=item+' 아이콘';img.loading='lazy';img.dataset.item=item;img.dataset.desc=desc;
+ findItemImage(item).then(url=>{if(url){img.src=url;img.classList.remove('no-image');}else{img.classList.add('no-image');img.alt=item+' 이미지 없음';}});
+ const tip=document.getElementById('itemtip');
+ const show=(x,y)=>{tip.innerHTML='<strong></strong><span></span>';tip.querySelector('strong').textContent=item;tip.querySelector('span').textContent=desc;tip.style.display='block';tip.style.left=Math.min(x+14,window.innerWidth-300)+'px';tip.style.top=Math.min(y+14,window.innerHeight-110)+'px';};
+ img.addEventListener('mouseenter',e=>show(e.clientX,e.clientY));
+ img.addEventListener('mousemove',e=>{if(tip.style.display==='block'){tip.style.left=Math.min(e.clientX+14,window.innerWidth-300)+'px';tip.style.top=Math.min(e.clientY+14,window.innerHeight-110)+'px';}});
+ img.addEventListener('mouseleave',()=>tip.style.display='none');
+ img.addEventListener('focus',()=>show(20,20));img.addEventListener('blur',()=>tip.style.display='none');img.tabIndex=0;
 }
 function render(){
  renderCharacters();document.getElementById('selected').textContent=selected;
