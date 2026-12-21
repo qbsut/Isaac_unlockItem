@@ -128,109 +128,158 @@ async function findItemImage(item){
  })();
  imageCache.set(item,promise);return promise;
 }
+const itemNames={
+'D Infinity':'무한 주사위','The D6':'주사위','D20':'20면 주사위','Options?':'선택지?',
+'Purity':'순도','Eucharist':'성찬','The Relic':'성유물',"Guppy's Eye":'구피의 눈',
+'Curved Horn':'굽은 뿔','Eye of Belial':'벨리알의 눈','Fate':'운명','Eternal D6':'영원한 주사위',
+"Eve's Mascara":'이브의 마스카라','Athame':'마법 단검','Lusty Blood':'욕망의 피',
+"Daemon's Tail":'악마의 꼬리','Demon Baby':'악마 아기','Maw of the Void':'공허의 아귀',
+'Wrapped Baby':'붕대 아기','Compound Fracture':'복합 골절',"Lazarus' Rags":'나사로의 누더기',
+'Store Credit':'상점 외상','Pandora\'s Box':'판도라의 상자','Book of Secrets':'비밀의 책',
+"Eden's Blessing":'에덴의 축복',"Eden's Soul":'에덴의 영혼','-0- Baby':'제로 베이비',
+'Isaac’s Heart':'아이작의 심장','The Body':'육체','The Mind':'정신','The Soul':'영혼',
+'D100':'100면 주사위','Sworn Protector':'맹세한 수호자','Zodiac':'황도대',
+"Dad’s Lost Coin":'아빠의 잃어버린 동전','White Baby':'하얀 아기','Holy Card':'성스러운 카드',
+'Lost Soul':'잃어버린 영혼','Hungry Soul':'굶주린 영혼','Godhead':'신의 머리',
+'Goat Head Baby (협동 아기)':'염소 머리 아기','Incubus':'몽마','Box of Friends':'친구 상자',
+'Rune Bag':'룬 주머니','Cambion Conception':'캄비온의 임신','Serpent’s Kiss':'뱀의 입맞춤',
+'Succubus':'서큐버스','Immaculate Conception':'무염시태','Euthanasia':'안락사',
+'Duality (Ultra Greedier)':'이중성','Blood Puppy':'피의 강아지','C Section':'제왕절개',
+"Keeper's Sack":'키퍼의 자루','Wooden Nickel':'나무 니켈','Deep Pockets':'깊은 주머니',
+'Crooked Penny':'뒤틀린 동전','Smelter':'제련소','Void':'공허','Worm Friend':'벌레 친구',
+'Marrow':'골수','Divorce Papers':'이혼 서류','Brittle Bones':'부서지기 쉬운 뼈',
+'Urn of Souls':'영혼의 항아리','Alabaster Box':'설화석고 상자','Book of Virtues':'미덕의 책',
+'Blessed Penny':'축복받은 동전','Star of Bethlehem':'베들레헴의 별','Revelation':'계시',
+'The Stairway':'계단','Birthright':'장자권','Damocles':'다모클레스','Rock Bottom':'최저점',
+'Genesis':'창세기','Magic Skin':'마법의 피부','Glitched Crown':'글리치 왕관',
+'Spindown Dice':'스핀다운 주사위','Soul of Isaac':'아이작의 영혼','Soul of Cain':'카인의 영혼',
+'Crane Game':'인형 뽑기','Salvation':'구원','Flip':'뒤집기','Wooden Chest':'나무 상자',
+'Wild Card':'와일드 카드','Soul of Eden':'에덴의 영혼','Sacred Orb':'성스러운 구슬',
+"Kid's Drawing":'아이의 그림','Twisted Pair':'뒤틀린 쌍둥이','Soul of Lilith':'릴리스의 영혼',
+'Golden Penny':'황금 동전','Soul of the Keeper':'키퍼의 영혼','Echo Chamber':'메아리 방',
+'Abyss':'심연'
+};
 const itemDescriptions={
-'D Infinity':'사용할 때마다 여러 종류의 주사위 효과 중 하나를 무작위로 발동해.',
-'The D6':'현재 방의 아이템을 다른 아이템으로 다시 굴려.',
-'D20':'현재 방에 있는 픽업들을 다른 픽업으로 바꿔.',
-'Options?':'보스 처치 후 보상 아이템을 두 개 보여주고 하나를 선택할 수 있어.',
-'Purity':'방에 들어갈 때 색상에 따라 능력치 보너스를 줘. 피격되면 보너스가 초기화돼.',
-'Eucharist':'천사방이 등장할 확률을 높여.',
-'The Relic':'일정 간격으로 소울 하트를 생성해.',
-"Guppy's Eye":'상자나 자루 안에 들어 있는 픽업을 미리 확인할 수 있어.',
-'Curved Horn':'공격력이 증가해.',
-'Eye of Belial':'눈물에 관통 효과와 추가 피해 효과를 부여해.',
-'Fate':'비행 능력과 소울 하트를 제공해.',
-'Eternal D6':'아이템을 다시 굴리지만, 일정 확률로 아이템이 사라질 수 있어.',
-"Eve's Mascara":'공격력이 크게 증가하고 눈물 발사 속도가 감소해.',
-'Athame':'피격 시 주변 적에게 피해를 주는 악마의 고리를 생성해.',
-'Lusty Blood':'방에서 적을 처치할수록 공격력이 증가해.',
-"Daemon's Tail":'하트 드롭이 열쇠와 폭탄 등으로 바뀔 확률이 높아져.',
-'Demon Baby':'주변 적을 자동으로 공격하는 패밀리어야.',
-'Maw of the Void':'공격을 일정 시간 충전하면 검은 고리를 발사해.',
-'Wrapped Baby':'적의 투사체를 막아주는 패밀리어야.',
-'Compound Fracture':'눈물이 적중하면 여러 방향으로 파편이 튀어나와.',
-"Lazarus' Rags":'사망 시 부활 효과를 제공해.',
-'Store Credit':'상점에서 아이템 하나를 무료로 구매할 수 있는 쿠폰이야.',
-"Pandora's Box":'사용한 층과 위치에 따라 다른 픽업이나 보상을 생성해.',
-'Book of Secrets':'맵, 비밀방, 특수방 위치를 잠시 보여줘.',
-"Eden's Blessing":'다음 플레이에서 시작 아이템 하나를 추가해.',
-"Eden's Soul":'사용하면 현재 방에 무작위 아이템을 여러 개 생성해.',
-'-0- Baby':'적의 탄환을 막아주는 패밀리어야.',
-'Isaac’s Heart':'캐릭터 대신 하트 패밀리어가 피해를 받는 특수 효과를 가져.',
-'The Body':'최대 체력을 증가시켜.',
-'The Mind':'맵을 완전히 밝혀줘.',
-'The Soul':'적과 탄환을 밀어내는 오라를 제공해.',
-'D100':'사용하면 여러 주사위 효과를 한꺼번에 발동해.',
-'Sworn Protector':'적의 탄환을 막아주는 천사 패밀리어야.',
-'Zodiac':'매 층마다 무작위 별자리 아이템 효과를 얻어.',
-"Dad’s Lost Coin":'사거리와 행운을 증가시켜.',
-'White Baby':'해금 목록에 등록된 특수 보상 항목이야.',
-'Holy Card':'한 번의 피격을 막아주는 보호 효과를 줘.',
-'Lost Soul':'뒤따라오는 영혼을 지켜서 다음 층까지 데려가면 보상을 얻어.',
-'Hungry Soul':'적을 공격하는 영혼 패밀리어야.',
-'Godhead':'눈물에 유도 효과와 주변 피해 오라를 부여해.',
-'Incubus':'캐릭터의 눈물 공격을 따라 하는 패밀리어야.',
-'Box of Friends':'현재 방의 패밀리어 수를 일시적으로 복제해.',
-'Rune Bag':'일정 간격으로 룬이나 특수 소모품을 생성해.',
-'Cambion Conception':'피격을 누적하면 악마 패밀리어를 얻어.',
-"Serpent’s Kiss":'접촉 피해와 독 효과를 부여하고 적 처치 시 하트를 얻을 수 있어.',
-'Succubus':'주변 적에게 피해를 주고 캐릭터의 공격력을 강화하는 오라를 만들어.',
-'Immaculate Conception':'하트류 픽업을 사용하면 천사 패밀리어를 얻을 수 있어.',
-'Euthanasia':'일정 확률로 적을 즉시 처치하고 바늘 탄환을 퍼뜨려.',
-'Duality':'보스방에서 악마방과 천사방이 함께 나타날 수 있게 해.',
-'Blood Puppy':'적을 공격하는 강아지 패밀리어야.',
-'C Section':'아기 형태의 유도 눈물을 발사해.',
-"Keeper's Sack":'코인을 획득할 때마다 능력치 보너스를 얻어.',
-'Wooden Nickel':'사용하면 동전을 생성할 확률이 있어.',
-'Deep Pockets':'소지할 수 있는 코인의 최대량이 증가해.',
-'Crooked Penny':'현재 방의 아이템과 픽업을 복제하거나 사라지게 할 수 있어.',
-'Smelter':'들고 있는 장신구를 흡수해 효과를 영구적으로 얻어.',
-'Void':'아이템을 흡수해 능력치를 얻거나 사용 효과를 저장해.',
-'Worm Friend':'적을 붙잡아 움직임을 방해하는 패밀리어야.',
-'Marrow':'뼈 하트를 제공해.',
-'Divorce Papers':'뼈 하트와 눈물 관련 보너스를 제공해.',
-'Brittle Bones':'뼈 하트를 제공하고 뼈 하트가 깨질 때 눈물 효과를 발동해.',
-'Urn of Souls':'영혼을 모아 불꽃을 발사하는 액티브 아이템이야.',
-'Alabaster Box':'충전량에 따라 소울 하트와 천사방 보상을 생성해.',
-'Book of Virtues':'액티브 아이템 사용 시 효과에 맞는 위습을 생성해.',
-'Blessed Penny':'코인을 획득할 때 소울 하트가 나올 수 있어.',
-'Star of Bethlehem':'천사 별이 보스방으로 이동하며 캐릭터를 강화해.',
-'Revelation':'비행 능력과 충전식 빛의 광선을 제공해.',
-'The Stairway':'상점에 천사방 아이템을 판매하는 계단을 생성해.',
-'Birthright':'캐릭터마다 고유한 추가 효과를 부여해.',
-'Damocles':'아이템을 추가로 생성하지만 위험을 동반해.',
-'Rock Bottom':'능력치가 감소해도 이미 기록한 최고 능력치를 유지해.',
-'Genesis':'현재 아이템을 정리하고 새로운 아이템 선택 기회를 제공해.',
-'Magic Skin':'사용하면 현재 방에 아이템을 생성하지만 대가가 있어.',
-'Glitched Crown':'아이템이 빠르게 순환하며 타이밍에 맞춰 선택할 수 있어.',
-'Spindown Dice':'아이템을 더 낮은 아이템 번호의 다른 아이템으로 바꿔.',
-'Soul of Isaac':'현재 방의 아이템을 다시 굴리는 효과를 줘.',
-'Soul of Cain':'현재 방의 문을 열고 비밀방을 밝혀주는 효과를 줘.',
-'Crane Game':'아이템이나 픽업을 얻을 수 있는 크레인 게임을 생성해.',
-'Salvation':'적의 공격을 막고 빛의 기둥으로 피해를 주는 효과가 있어.',
-'Flip':'현재 방의 아이템을 다른 아이템으로 바꾸는 효과가 있어.',
-'Wooden Chest':'나무 상자를 생성해.',
-'Wild Card':'마지막으로 사용한 카드나 룬 효과를 다시 발동해.',
-'Soul of Eden':'무작위 아이템을 생성하는 효과를 줘.',
-'Sacred Orb':'낮은 품질의 아이템이 등장할 확률을 줄여.',
-"Kid's Drawing":'해금 목록에 등록된 특수 보상 장신구야.',
-'Twisted Pair':'캐릭터 양옆에서 함께 공격하는 악마 아기 둘을 소환해.',
-'Soul of Lilith':'현재 방의 패밀리어를 복제하는 효과를 줘.',
-'Golden Penny':'코인을 대량으로 생성할 수 있는 특수 코인이야.',
-'Soul of the Keeper':'코인과 관련된 보상을 생성하는 효과를 줘.',
-'Echo Chamber':'사용한 카드, 알약, 룬 효과를 저장해 이후 다시 발동해.',
-'Abyss':'현재 방의 아이템을 파리 패밀리어로 바꿔.'
+'D Infinity':'사용할 때마다 무작위 주사위 아이템의 효과로 바뀝니다.',
+'The D6':'사용하면 현재 방의 아이템을 다른 아이템으로 다시 굴립니다.',
+'D20':'사용하면 현재 방의 픽업을 다른 픽업으로 바꿉니다.',
+'Options?':'보스 보상으로 아이템 두 개가 등장하며, 하나를 선택할 수 있습니다.',
+'Purity':'오라 색상에 따라 능력치가 상승합니다. 피격되면 효과가 꺼지고 방을 이동하면 색이 바뀝니다.',
+'Eucharist':'악마방 거래 여부와 관계없이 천사방 등장 확률을 보장합니다.',
+'The Relic':'일정 방을 클리어할 때마다 소울하트를 생성합니다.',
+"Guppy's Eye":'상자와 자루 안에 들어 있는 내용물을 미리 보여줍니다.',
+'Curved Horn':'공격력이 증가합니다.','Eye of Belial':'눈물이 적을 관통하고 같은 적을 다시 맞히면 추가 피해를 줍니다.',
+'Fate':'비행 능력과 소울하트를 얻습니다.','Eternal D6':'아이템을 다시 굴립니다. 일정 확률로 아이템이 사라질 수 있습니다.',
+"Eve's Mascara":'공격력이 크게 증가하지만 공격 속도가 느려집니다.',
+'Athame':'피격되면 주변에 검은 고리가 생겨 접촉한 적에게 피해를 줍니다.',
+'Lusty Blood':'방 안에서 적을 처치할수록 공격력이 증가합니다.',
+"Daemon's Tail":'하트 픽업이 열쇠나 폭탄 등으로 바뀔 확률이 높아집니다.',
+'Demon Baby':'주변의 적을 자동으로 공격하는 패밀리어입니다.',
+'Maw of the Void':'공격을 충전해 검은 고리를 발사합니다.',
+'Wrapped Baby':'주변을 돌며 적의 탄환을 막아주는 패밀리어입니다.',
+'Compound Fracture':'눈물이 적에게 맞으면 여러 파편으로 갈라집니다.',
+"Lazarus' Rags":'사망하면 나사로로 부활합니다.',
+'Store Credit':'상점 아이템 하나를 무료로 구매할 수 있습니다.',
+"Pandora's Box":'사용하는 층에 따라 픽업이나 특별 보상을 생성합니다.',
+'Book of Secrets':'맵과 비밀방 위치 등을 잠시 보여줍니다.',
+"Eden's Blessing":'다음 플레이를 시작할 때 무작위 아이템 하나를 추가합니다.',
+"Eden's Soul":'현재 방에 무작위 아이템 두 개를 생성합니다.',
+'-0- Baby':'적의 탄환을 막아주는 패밀리어입니다.',
+'Isaac’s Heart':'하트 패밀리어가 캐릭터를 따라다니며 피해를 대신 받습니다.',
+'The Body':'최대 체력이 증가합니다.','The Mind':'전체 맵을 밝혀줍니다.',
+'The Soul':'주변의 적과 탄환을 밀어내는 효과를 얻습니다.',
+'D100':'사용하면 여러 종류의 주사위 효과를 발동합니다.',
+'Sworn Protector':'캐릭터 주변을 돌며 적의 탄환을 막아줍니다.',
+'Zodiac':'층마다 무작위 별자리 아이템 효과를 얻습니다.',
+"Dad’s Lost Coin":'사거리와 행운이 증가합니다.',
+'White Baby':'해금 보상으로 등록되는 특수 항목입니다.',
+'Holy Card':'한 번의 피격을 막아주는 보호 효과를 얻습니다.',
+'Lost Soul':'영혼을 다음 층까지 지켜 데려가면 보상을 얻을 수 있습니다.',
+'Hungry Soul':'적을 공격하는 영혼 패밀리어입니다.',
+'Godhead':'눈물에 유도 효과가 생기고 적에게 추가 피해를 줍니다.',
+'Goat Head Baby (협동 아기)':'협동 플레이에서 사용하는 아기 보상입니다.',
+'Incubus':'캐릭터의 눈물 공격을 따라 하는 패밀리어입니다.',
+'Box of Friends':'현재 방의 패밀리어를 일시적으로 복제합니다.',
+'Rune Bag':'일정 방을 클리어할 때마다 룬이나 특수 소모품을 생성합니다.',
+'Cambion Conception':'피격 횟수를 누적하면 악마 패밀리어를 얻습니다.',
+'Serpent’s Kiss':'접촉한 적에게 독을 걸고 처치 시 하트를 얻을 수 있습니다.',
+'Succubus':'주변 적에게 피해를 주며 캐릭터의 공격력을 강화하는 오라를 만듭니다.',
+'Immaculate Conception':'하트 픽업을 사용하면 천사 패밀리어를 얻을 수 있습니다.',
+'Euthanasia':'확률적으로 적을 즉시 처치하고 여러 방향으로 바늘 눈물을 발사합니다.',
+'Duality (Ultra Greedier)':'악마방이 등장할 때 천사방도 함께 등장하게 합니다.',
+'Blood Puppy':'적을 공격하는 강아지 패밀리어입니다.',
+'C Section':'아기 모양의 유도 눈물을 발사합니다.',
+"Keeper's Sack":'동전을 획득할 때마다 능력치 보너스를 얻습니다.',
+'Wooden Nickel':'사용하면 확률적으로 동전을 생성합니다.',
+'Deep Pockets':'소지할 수 있는 동전의 최대량이 증가합니다.',
+'Crooked Penny':'현재 방의 아이템과 픽업을 복제하거나 사라지게 할 수 있습니다.',
+'Smelter':'소지한 장신구를 흡수해 효과를 영구적으로 얻습니다.',
+'Void':'아이템을 흡수해 능력치를 얻거나 액티브 효과를 저장합니다.',
+'Worm Friend':'적을 붙잡아 움직임을 방해하는 패밀리어입니다.',
+'Marrow':'뼈 하트를 얻습니다.',
+'Divorce Papers':'뼈 하트와 눈물 관련 보너스를 얻습니다.',
+'Brittle Bones':'뼈 하트를 얻으며 뼈 하트가 깨질 때 눈물 효과가 발동합니다.',
+'Urn of Souls':'영혼을 모아 불꽃을 발사합니다.',
+'Alabaster Box':'충전량에 따라 소울하트와 천사방 보상을 생성합니다.',
+'Book of Virtues':'액티브 아이템을 사용하면 위습을 생성합니다.',
+'Blessed Penny':'동전을 획득할 때 소울하트가 나올 수 있습니다.',
+'Star of Bethlehem':'천사의 별이 보스방으로 이동하며 그 안에서 캐릭터를 강화합니다.',
+'Revelation':'비행 능력을 얻고 충전식 빛의 광선을 발사합니다.',
+'The Stairway':'상점에 천사방 아이템을 판매하는 계단을 생성합니다.',
+'Birthright':'캐릭터마다 고유한 추가 효과를 부여합니다.',
+'Damocles':'아이템을 추가로 얻을 기회를 주지만 위험을 동반합니다.',
+'Rock Bottom':'능력치가 감소해도 이미 도달한 최고 능력치를 유지합니다.',
+'Genesis':'소지 아이템을 새 아이템 선택 기회로 바꿉니다.',
+'Magic Skin':'사용하면 아이템을 생성하지만 최대 체력에 대가가 생길 수 있습니다.',
+'Glitched Crown':'아이템이 빠르게 순환하며 원하는 타이밍에 선택할 수 있습니다.',
+'Spindown Dice':'아이템을 다른 번호의 아이템으로 단계적으로 바꿉니다.',
+'Soul of Isaac':'현재 방의 아이템을 다시 굴리는 효과를 사용합니다.',
+'Soul of Cain':'현재 방의 문을 열고 비밀방을 밝혀줍니다.',
+'Crane Game':'아이템이나 픽업을 얻을 수 있는 크레인 게임을 생성합니다.',
+'Salvation':'적의 공격을 막고 빛의 기둥으로 피해를 줍니다.',
+'Flip':'현재 방의 아이템을 다른 아이템으로 바꾸는 효과입니다.',
+'Wooden Chest':'나무 상자를 생성합니다.',
+'Wild Card':'마지막으로 사용한 카드나 룬의 효과를 다시 발동합니다.',
+'Soul of Eden':'무작위 아이템을 생성하는 효과입니다.',
+'Sacred Orb':'낮은 품질의 아이템이 등장할 확률을 낮춥니다.',
+"Kid's Drawing":'해금 보상으로 등록되는 특수 장신구입니다.',
+'Twisted Pair':'캐릭터 양옆에서 함께 공격하는 악마 아기 둘을 소환합니다.',
+'Soul of Lilith':'현재 방의 패밀리어를 복제합니다.',
+'Golden Penny':'동전을 여러 개 생성할 수 있는 특수 코인입니다.',
+'Soul of the Keeper':'코인과 관련된 보상을 생성합니다.',
+'Echo Chamber':'사용한 카드, 알약, 룬 효과를 저장해 이후 다시 발동합니다.',
+'Abyss':'현재 방의 아이템을 파리 패밀리어로 바꿉니다.'
 };
 function setItemImage(img,item){
- const desc=itemDescriptions[item]||'아이작의 해금 보상 아이템이야. 자세한 효과는 게임 내 아이템 설명을 확인해.';
- img.alt=item+' 아이콘';img.loading='lazy';img.dataset.item=item;img.dataset.desc=desc;
- findItemImage(item).then(url=>{if(url){img.src=url;img.classList.remove('no-image');}else{img.classList.add('no-image');img.alt=item+' 이미지 없음';}});
+ const displayName=itemNames[item]||item;
+ const desc=itemDescriptions[item]||'아이작의 해금 보상 아이템입니다.';
+ img.alt=displayName+' 아이콘';img.loading='lazy';img.draggable=false;
+ img.dataset.item=item;
+ findItemImage(item).then(url=>{
+  if(url){img.src=url;img.classList.remove('no-image');}
+  else{img.classList.add('no-image');img.alt=displayName+' 이미지 없음';}
+ });
  const tip=document.getElementById('itemtip');
- const show=(x,y)=>{tip.innerHTML='<strong></strong><span></span>';tip.querySelector('strong').textContent=item;tip.querySelector('span').textContent=desc;tip.style.display='block';tip.style.left=Math.min(x+14,window.innerWidth-300)+'px';tip.style.top=Math.min(y+14,window.innerHeight-110)+'px';};
- img.addEventListener('mouseenter',e=>show(e.clientX,e.clientY));
- img.addEventListener('mousemove',e=>{if(tip.style.display==='block'){tip.style.left=Math.min(e.clientX+14,window.innerWidth-300)+'px';tip.style.top=Math.min(e.clientY+14,window.innerHeight-110)+'px';}});
- img.addEventListener('mouseleave',()=>tip.style.display='none');
- img.addEventListener('focus',()=>show(20,20));img.addEventListener('blur',()=>tip.style.display='none');img.tabIndex=0;
+ function moveTip(x,y){
+  tip.style.display='block';
+  const gap=14, w=tip.offsetWidth, h=tip.offsetHeight;
+  let left=x+gap, top=y+gap;
+  if(left+w>window.innerWidth-8) left=x-w-gap;
+  if(top+h>window.innerHeight-8) top=y-h-gap;
+  tip.style.left=Math.max(8,left)+'px';
+  tip.style.top=Math.max(8,top)+'px';
+ }
+ function show(e){
+  tip.replaceChildren();
+  const title=document.createElement('strong');title.textContent=displayName;
+  const text=document.createElement('span');text.textContent=desc;
+  tip.append(title,text);moveTip(e.clientX,e.clientY);
+ }
+ img.addEventListener('pointerenter',show);
+ img.addEventListener('pointermove',e=>{if(tip.style.display==='block')moveTip(e.clientX,e.clientY);});
+ img.addEventListener('pointerleave',()=>{tip.style.display='none';});
+ // 이미지 클릭/포커스로 브라우저 기본 동작이나 화면 점프가 발생하지 않도록 한다.
+ img.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();});
 }
 function render(){
  renderCharacters();document.getElementById('selected').textContent=selected;
@@ -244,7 +293,7 @@ function render(){
   const check=document.createElement('input');check.type='checkbox';check.checked=!!checks[makeKey(selected,boss)];check.setAttribute('aria-label',boss+' 클리어 완료');
   check.addEventListener('change',()=>{checks[makeKey(selected,boss)]=check.checked;localStorage.setItem('isaacUnlockChecks',JSON.stringify(checks));render()});
   const icon=document.createElement('img');icon.className='itemicon';setItemImage(icon,item);
-  const info=document.createElement('div');const b=document.createElement('div');b.className='boss';b.textContent=boss+' - '+item;info.append(b);
+  const info=document.createElement('div');const b=document.createElement('div');b.className='boss';b.textContent=boss+' - '+(itemNames[item]||item);info.append(b);
   const status=document.createElement('span');status.className='status';status.textContent=check.checked?'완료':'미완료';
   row.append(check,icon,info,status);box.appendChild(row);
  });
